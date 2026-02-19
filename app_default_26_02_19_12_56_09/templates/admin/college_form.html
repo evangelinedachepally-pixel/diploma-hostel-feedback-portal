@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card p-4">
+                <h4>{{ 'Edit' if college else 'Add' }} College</h4>
+                <hr>
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">College Code (3 Digits)</label>
+                        <input type="text" name="code" class="form-control" value="{{ college.code if college else '' }}" pattern="\d{3}" maxlength="3" required placeholder="e.g. 101">
+                        <small class="text-muted">Must be exactly 3 numbers.</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">College Name</label>
+                        <input type="text" name="name" class="form-control" value="{{ college.name if college else '' }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">College Type</label>
+                        <select name="type" class="form-select">
+                            <option value="Boys" {{ 'selected' if college and college.college_type == 'Boys' }}>Boys</option>
+                            <option value="Girls" {{ 'selected' if college and college.college_type == 'Girls' }}>Girls</option>
+                            <option value="Co-ed" {{ 'selected' if college and college.college_type == 'Co-ed' }}>Co-ed</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Hostel Availability</label>
+                        <select name="availability" class="form-select">
+                            <option value="Boys" {{ 'selected' if college and college.availability == 'Boys' }}>Boys ONLY</option>
+                            <option value="Girls" {{ 'selected' if college and college.availability == 'Girls' }}>Girls ONLY</option>
+                            <option value="Both" {{ 'selected' if college and college.availability == 'Both' }}>Both (Boys & Girls)</option>
+                            <option value="Not Available" {{ 'selected' if college and college.availability == 'Not Available' }}>Not Available</option>
+                        </select>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success flex-grow-1">Save College</button>
+                        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

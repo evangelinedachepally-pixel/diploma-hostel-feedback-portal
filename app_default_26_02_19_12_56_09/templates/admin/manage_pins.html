@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card p-4">
+                <h4>Manage Student PINs: {{ college.name }}</h4>
+                <p class="text-muted small">Only students with these PINs can review this college.</p>
+                <form method="POST" class="mb-4">
+                    <div class="input-group">
+                        <input type="text" name="pin" class="form-control" placeholder="Enter Unique PIN" required>
+                        <button type="submit" class="btn btn-primary">Add PIN</button>
+                    </div>
+                </form>
+
+                <div class="list-group">
+                    {% for p in college.allowed_pins %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        {{ p.pin_code }}
+                        <a href="{{ url_for('delete_pin', pin_id=p.id) }}" class="text-danger"><i class="fas fa-trash"></i></a>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-3 text-muted">No PINs added yet.</div>
+                    {% endfor %}
+                </div>
+            </div>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary mt-3">← Back to Dashboard</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

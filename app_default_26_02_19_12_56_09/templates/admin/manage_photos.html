@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h3>Manage Photos: {{ college.name }}</h3>
+    <div class="card p-4 mb-4">
+        <form method="POST" enctype="multipart/form-data">
+            <label class="form-label fw-bold">Upload New Photos</label>
+            <div class="input-group">
+                <input type="file" name="photos" multiple class="form-control" accept="image/*" required>
+                <button type="submit" class="btn btn-success">Upload All</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="row">
+        {% for photo in college.photos %}
+        <div class="col-md-3 mb-3">
+            <div class="card h-100">
+                <img src="{{ url_for('static', filename='uploads/' + photo.image_filename) }}" class="card-img-top" style="height: 150px; object-fit: cover;">
+                <div class="card-body p-2 text-center">
+                    <a href="{{ url_for('delete_photo', photo_id=photo.id) }}" class="btn btn-sm btn-danger w-100">Delete</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary mt-3">← Back to Dashboard</a>
+</div>
+{% endblock %}

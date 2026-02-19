@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h3>Manage Weekly Menu: {{ college.name }}</h3>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card p-3 mb-4">
+                <h5>Update Day Menu</h5>
+                <form method="POST">
+                    <div class="mb-2">
+                        <label>Select Day</label>
+                        <select name="day" class="form-select">
+                            {% for d in days %}
+                            <option value="{{ d }}">{{ d }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label>Breakfast</label>
+                        <input type="text" name="breakfast" class="form-control" placeholder="e.g. Idli, Coffee">
+                    </div>
+                    <div class="mb-2">
+                        <label>Lunch</label>
+                        <input type="text" name="lunch" class="form-control" placeholder="e.g. Rice, Dal, Veggie">
+                    </div>
+                    <div class="mb-3">
+                        <label>Dinner</label>
+                        <input type="text" name="dinner" class="form-control" placeholder="e.g. Roti, Paneer">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Update This Day</button>
+                </form>
+            </div>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary">← Back to Dashboard</a>
+        </div>
+        <div class="col-md-8">
+            <div class="table-container">
+                <h5>Current Menu</h5>
+                <table class="table">
+                    <thead>
+                        <tr><th>Day</th><th>B-fast</th><th>Lunch</th><th>Dinner</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for d in days %}
+                        {% set m = menus.get(d) %}
+                        <tr>
+                            <td>{{ d }}</td>
+                            <td>{{ m.breakfast if m else '-' }}</td>
+                            <td>{{ m.lunch if m else '-' }}</td>
+                            <td>{{ m.dinner if m else '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('home') }}">Home</a></li>
+            <li class="breadcrumb-item active">{{ college.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="mb-0">{{ college.name }}</h2>
+                    <span class="badge bg-dark fs-6">Code: {{ college.code }}</span>
+                </div>
+                <div class="d-flex gap-3 mb-4 text-muted">
+                    <span><i class="fas fa-building me-1"></i> {{ college.college_type }}</span>
+                    <span>|</span>
+                    <span><i class="fas fa-bed me-1"></i> Hostel: {{ college.availability }}</span>
+                </div>
+
+                <!-- Gallery Section -->
+                <h5 class="border-bottom pb-2 mb-3">Hostel Gallery</h5>
+                {% if college.photos %}
+                <div id="hostelCarousel" class="carousel slide rounded shadow-sm mb-4" data-bs-ride="carousel">
+                    <div class="carousel-inner">
+                        {% for photo in college.photos %}
+                        <div class="carousel-item {{ 'active' if loop.first }}">
+                            <img src="{{ url_for('static', filename='uploads/' + photo.image_filename) }}" class="d-block w-100" style="height: 400px; object-fit: cover;" alt="Hostel Photo">
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <button class="carousel-control-prev" type="button" data-bs-target="#hostelCarousel" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon"></span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#hostelCarousel" data-bs-slide="next">
+                        <span class="carousel-control-next-icon"></span>
+                    </button>
+                </div>
+                {% else %}
+                <div class="bg-light text-center py-5 rounded mb-4">
+                    <i class="fas fa-image fa-3x text-secondary mb-2"></i>
+                    <p class="text-muted">No photos available for this hostel.</p>
+                </div>
+                {% endif %}
+
+                <!-- Food Menu Section -->
+                <h5 class="border-bottom pb-2 mb-3">Weekly Food Menu</h5>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-sm text-center">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Day</th>
+                                <th>Breakfast</th>
+                                <th>Lunch</th>
+                                <th>Dinner</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for menu in menus %}
+                            <tr>
+                                <td class="fw-bold">{{ menu.day }}</td>
+                                <td>{{ menu.breakfast or '-' }}</td>
+                                <td>{{ menu.lunch or '-' }}</td>
+                                <td>{{ menu.dinner or '-' }}</td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="4" class="text-muted">Menu not updated yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Reviews Section -->
+            <h4 class="mb-3">Student Reviews</h4>
+            {% for review in college.reviews | sort(attribute='created_at', reverse=True) %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <img src="{{ url_for('static', filename='uploads/' + review.photo_filename) }}" class="img-fluid rounded mb-2" alt="Review Photo">
+                        </div>
+                        <div class="col-md-9">
+                            <div class="d-flex justify-content-between">
+                                <span class="badge bg-warning text-dark mb-2">
+                                    {% for i in range(review.rating) %}★{% endfor %}
+                                </span>
+                                <small class="text-muted">{{ review.created_at.strftime('%d %b %Y') }}</small>
+                            </div>
+                            <p class="card-text">"{{ review.comment }}"</p>
+                            <small class="text-muted fst-italic">Verified Resident #{{ review.student_pin[:3] }}***</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <p class="text-muted">No reviews yet. Be the first to share your experience!</p>
+            {% endfor %}
+        </div>
+
+        <!-- Sidebar - Submission Form -->
+        <div class="col-lg-4">
+            <div class="card p-4 sticky-top" style="top: 20px;">
+                <h5 class="mb-3">Write a Review</h5>
+                <form action="{{ url_for('submit_review', college_id=college.id) }}" method="POST" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label">Student PIN</label>
+                        <input type="text" name="pin" class="form-control" placeholder="Enter given PIN" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Rating</label>
+                        <select name="rating" class="form-select" required>
+                            <option value="5">5 - Excellent</option>
+                            <option value="4">4 - Very Good</option>
+                            <option value="3">3 - Good</option>
+                            <option value="2">2 - Fair</option>
+                            <option value="1">1 - Poor</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Comment</label>
+                        <textarea name="comment" class="form-control" rows="3" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Photo Proof (Mandatory)</label>
+                        <input type="file" name="review_photo" class="form-control" accept="image/*" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Submit Review</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
